@@ -1,0 +1,8 @@
+django>=4.2,<5.0
+sqlalchemy>=2.0
+psycopg2-binary
+django-q2
+gunicorn
+python-decouple
+pgvector
+sentence-transformers

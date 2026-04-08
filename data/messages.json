@@ -1,0 +1,34 @@
+[
+  {
+    "service": "team-scheduling",
+    "service_description": "Manages team positions, shifts, and employee schedules",
+    "domain": "Scheduling",
+    "domain_description": "Team shift planning and workforce management",
+    "instance_name": "rds-1",
+    "tables": [
+      {
+        "name": "position",
+        "schema": "team_scheduling",
+        "columns": [
+          { "name": "id",      "type": "INTEGER",      "pk": true,  "nullable": false },
+          { "name": "code",    "type": "VARCHAR(64)",  "pk": false, "nullable": false },
+          { "name": "name",    "type": "VARCHAR(120)", "pk": false, "nullable": false },
+          { "name": "deleted", "type": "BOOLEAN",      "pk": false, "nullable": false },
+          { "name": "created", "type": "TIMESTAMP",    "pk": false, "nullable": true  },
+          { "name": "updated", "type": "TIMESTAMP",    "pk": false, "nullable": true  }
+        ]
+      },
+      {
+        "name": "shift",
+        "schema": "team_scheduling",
+        "columns": [
+          { "name": "id",          "type": "INTEGER",   "pk": true,  "nullable": false },
+          { "name": "position_id", "type": "INTEGER",   "pk": false, "nullable": false },
+          { "name": "start_time",  "type": "TIMESTAMP", "pk": false, "nullable": false },
+          { "name": "end_time",    "type": "TIMESTAMP", "pk": false, "nullable": false },
+          { "name": "created",     "type": "TIMESTAMP", "pk": false, "nullable": true  }
+        ]
+      }
+    ]
+  }
+]

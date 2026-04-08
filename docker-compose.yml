@@ -1,0 +1,73 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: data_catalog
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: catalog_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d data_catalog"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/catalog/health/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    build: .
+    command: python manage.py qcluster
+    volumes:
+      - .:/app
+    env_file: .env
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # ── messaging services (pure Python, no Django) ──────────────────────────
+
+  sender:
+    build: ./messaging
+    command: python sender.py
+    volumes:
+      - ./data:/data:ro          # mounts data/messages.json read-only
+    env_file: .env
+    environment:
+      DATA_FILE: /data/messages.json
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"                # runs once, pushes messages, then exits
+
+  processor:
+    build: ./messaging
+    command: python processor.py
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped      # stays alive, polls for new messages
+
+volumes:
+  postgres_data:
